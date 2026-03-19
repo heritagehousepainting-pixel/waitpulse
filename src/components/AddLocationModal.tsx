@@ -25,16 +25,38 @@ export default function AddLocationModal({ onClose, onSubmit }: AddLocationModal
   const [address, setAddress] = useState('');
   const [latitude, setLatitude] = useState('');
   const [longitude, setLongitude] = useState('');
+  const [errors, setErrors] = useState<Record<string, string>>({});
+
+  const validate = (): boolean => {
+    const newErrors: Record<string, string> = {};
+    
+    if (!name.trim()) {
+      newErrors.name = 'Location name is required';
+    }
+    if (!address.trim()) {
+      newErrors.address = 'Address is required';
+    }
+    const lat = parseFloat(latitude);
+    const lng = parseFloat(longitude);
+    if (isNaN(lat) || lat < -90 || lat > 90) {
+      newErrors.latitude = 'Enter a valid latitude (-90 to 90)';
+    }
+    if (isNaN(lng) || lng < -180 || lng > 180) {
+      newErrors.longitude = 'Enter a valid longitude (-180 to 180)';
+    }
+    
+    setErrors(newErrors);
+    return Object.keys(newErrors).length === 0;
+  };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    if (!validate()) return;
+    
     const lat = parseFloat(latitude);
     const lng = parseFloat(longitude);
-    
-    if (name && address && !isNaN(lat) && !isNaN(lng)) {
-      onSubmit(name, category, address, lat, lng);
-      onClose();
-    }
+    onSubmit(name, category, address, lat, lng);
+    onClose();
   };
 
   return (
@@ -56,11 +78,12 @@ export default function AddLocationModal({ onClose, onSubmit }: AddLocationModal
             <input
               type="text"
               value={name}
-              onChange={(e) => setName(e.target.value)}
+              onChange={(e) => { setName(e.target.value); setErrors(prev => ({ ...prev, name: '' })); }}
               placeholder="e.g., Downtown DMV"
               required
-              className="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              className={`w-full border rounded-lg px-4 py-2 focus:ring-2 focus:ring-blue-500 focus:border-transparent ${errors.name ? 'border-red-500 bg-red-50' : 'border-gray-300'}`}
             />
+            {errors.name && <p className="mt-1 text-sm text-red-600">{errors.name}</p>}
           </div>
 
           <div className="mb-4">
@@ -88,11 +111,12 @@ export default function AddLocationModal({ onClose, onSubmit }: AddLocationModal
             <input
               type="text"
               value={address}
-              onChange={(e) => setAddress(e.target.value)}
+              onChange={(e) => { setAddress(e.target.value); setErrors(prev => ({ ...prev, address: '' })); }}
               placeholder="123 Main St, City"
               required
-              className="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              className={`w-full border rounded-lg px-4 py-2 focus:ring-2 focus:ring-blue-500 focus:border-transparent ${errors.address ? 'border-red-500 bg-red-50' : 'border-gray-300'}`}
             />
+            {errors.address && <p className="mt-1 text-sm text-red-600">{errors.address}</p>}
           </div>
 
           <div className="grid grid-cols-2 gap-4 mb-6">
@@ -102,11 +126,12 @@ export default function AddLocationModal({ onClose, onSubmit }: AddLocationModal
                 type="number"
                 step="any"
                 value={latitude}
-                onChange={(e) => setLatitude(e.target.value)}
+                onChange={(e) => { setLatitude(e.target.value); setErrors(prev => ({ ...prev, latitude: '' })); }}
                 placeholder="40.7128"
                 required
-                className="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className={`w-full border rounded-lg px-4 py-2 focus:ring-2 focus:ring-blue-500 focus:border-transparent ${errors.latitude ? 'border-red-500 bg-red-50' : 'border-gray-300'}`}
               />
+              {errors.latitude && <p className="mt-1 text-sm text-red-600">{errors.latitude}</p>}
             </div>
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">Longitude</label>
@@ -114,11 +139,12 @@ export default function AddLocationModal({ onClose, onSubmit }: AddLocationModal
                 type="number"
                 step="any"
                 value={longitude}
-                onChange={(e) => setLongitude(e.target.value)}
+                onChange={(e) => { setLongitude(e.target.value); setErrors(prev => ({ ...prev, longitude: '' })); }}
                 placeholder="-74.006"
                 required
-                className="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className={`w-full border rounded-lg px-4 py-2 focus:ring-2 focus:ring-blue-500 focus:border-transparent ${errors.longitude ? 'border-red-500 bg-red-50' : 'border-gray-300'}`}
               />
+              {errors.longitude && <p className="mt-1 text-sm text-red-600">{errors.longitude}</p>}
             </div>
           </div>
 

@@ -84,27 +84,27 @@ export default function Home() {
 
       {/* Main Content */}
       <main className="max-w-md mx-auto px-4 py-4">
+        {/* Category Filter - shown for both list and map views */}
+        <div className="mb-4 overflow-x-auto">
+          <div className="flex gap-2 pb-2">
+            {categories.map((cat) => (
+              <button
+                key={cat}
+                onClick={() => setFilterCategory(cat)}
+                className={`whitespace-nowrap px-3 py-1.5 rounded-full text-sm font-medium transition-colors ${
+                  filterCategory === cat
+                    ? 'bg-blue-600 text-white'
+                    : 'bg-white text-gray-600 border border-gray-200 hover:bg-gray-50'
+                }`}
+              >
+                {cat}
+              </button>
+            ))}
+          </div>
+        </div>
+
         {activeTab === 'list' ? (
           <>
-            {/* Category Filter */}
-            <div className="mb-4 overflow-x-auto">
-              <div className="flex gap-2 pb-2">
-                {categories.map((cat) => (
-                  <button
-                    key={cat}
-                    onClick={() => setFilterCategory(cat)}
-                    className={`whitespace-nowrap px-3 py-1.5 rounded-full text-sm font-medium transition-colors ${
-                      filterCategory === cat
-                        ? 'bg-blue-600 text-white'
-                        : 'bg-white text-gray-600 border border-gray-200 hover:bg-gray-50'
-                    }`}
-                  >
-                    {cat}
-                  </button>
-                ))}
-              </div>
-            </div>
-
             {/* Location List */}
             {filteredLocations.length === 0 ? (
               <div className="text-center py-12">
@@ -123,7 +123,7 @@ export default function Home() {
         ) : (
           <div className="h-[calc(100vh-200px)] min-h-[400px] rounded-lg overflow-hidden shadow-lg">
             <MapView
-              locations={locations}
+              locations={filteredLocations}
               onReport={setSelectedLocation}
             />
           </div>
@@ -131,7 +131,7 @@ export default function Home() {
       </main>
 
       {/* Legend */}
-      {activeTab === 'list' && (
+      {locations.length > 0 && (
         <div className="fixed bottom-4 left-4 right-4 max-w-md mx-auto">
           <div className="bg-white rounded-full shadow-lg px-4 py-2 flex items-center justify-center gap-6">
             <div className="flex items-center gap-2">

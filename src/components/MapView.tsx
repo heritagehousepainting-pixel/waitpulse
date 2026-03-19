@@ -5,9 +5,13 @@ import { Location, getAverageWaitTime, getWaitTimeStatus } from '@/types';
 import 'leaflet/dist/leaflet.css';
 import L from 'leaflet';
 
-// Fix leaflet marker icons
-const iconDefaultProto = L.Icon.Default.prototype as { _getIconUrl?: unknown };
-delete iconDefaultProto._getIconUrl;
+// Fix leaflet marker icons - properly set the icon URLs
+delete (L.Icon.Default.prototype as { _getIconUrl?: unknown })._getIconUrl;
+L.Icon.Default.mergeOptions({
+  iconRetinaUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/images/marker-icon-2x.png',
+  iconUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/images/marker-icon.png',
+  shadowUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/images/marker-shadow.png',
+});
 
 interface MapViewProps {
   locations: Location[];
